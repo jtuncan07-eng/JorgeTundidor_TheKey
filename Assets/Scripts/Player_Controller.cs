@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Player_Controller : MonoBehaviour
 {
@@ -7,11 +8,10 @@ public class Player_Controller : MonoBehaviour
     float horizontalMove;
     float verticalMove;
     public float verticalSpeed = 1f    ;
-    Game_Manager manager;
+    public Game_Manager manager;
     public float gravity = -9.81f;
     public void Start()
     {
-        manager = GetComponent<Game_Manager>();
         CController = GetComponent<CharacterController>();
     }
     public void Update()
@@ -30,12 +30,16 @@ public class Player_Controller : MonoBehaviour
         Vector3 direction = new Vector3(horizontalMove, verticalSpeed, verticalMove);
         CController.Move(direction * speed * Time.deltaTime);
     }
-    private void OnCollisionEnter(Collision collision)
+    private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        if (collision.gameObject.tag == "coin")
+        if (hit.gameObject.tag == "coin")
         {
-            Debug.Log("colisiono :0");
             manager.coins++;
+            Destroy(hit.gameObject);
+            if (manager.coins < manager.collectable.transform.childCount)
+            {
+                manager.collectable.transform.GetChild(manager.coins).GetComponent<Image>().color = Color.white;
+            }
         }
     }
 }
